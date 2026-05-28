@@ -35,7 +35,7 @@ layout: section
 
 [Google trends](https://trends.google.com/trends/explore?q=react,angular)
 
-![](/google-trends.png)
+<img :src="'/google-trends.png'" />
 
 ---
 layout: image-right

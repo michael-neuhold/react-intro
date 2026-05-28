@@ -78,7 +78,7 @@ There are so many options
 - All of the above <small ml-31>← how most of the web should work</small>
 </v-clicks>
 
-<img abs-br src="/why-not-both.png" width=400 v-click=4>
+<img abs-br :src="'/why-not-both.png'" width=400 v-click=4>
 
 ---
 
@@ -96,4 +96,4 @@ on your specific use case
 - Does it need to work without <logos-javascript />
 </v-clicks>
 
-<img abs-tr m-5 v-click=1 width=500 src="/dimensions.png"/>
+<img abs-tr m-5 v-click=1 width=500 :src="'/dimensions.png'"/>
