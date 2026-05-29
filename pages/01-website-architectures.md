@@ -72,13 +72,14 @@ There are so many options
 
 <v-clicks mt-10 text-xl>
 
-- Server side rendering (SSR) <small ml-5>← how the web worked in the beginning</small>
-- Client side rendering (CSR) <small ml-5>← how <logos-angular/> and <logos-react/> worked in the beginning</small>
-- Static site generation (SSG) <small ml-5>← how <logos-astro/> / <logos-eleventy/> / <logos-hugo/> / <logos-jekyll/> work </small>
-- All of the above <small ml-31>← how most of the web should work</small>
+<li>Server side rendering (SSR) <small ml-5>← how the web worked in the beginning</small></li>
+<li>Client side rendering (CSR) <small ml-5>← how <logos-angular/> and <logos-react/> worked in the beginning</small></li>
+<li>Static site generation (SSG) <small ml-5>← how <logos-astro/> / <logos-eleventy/> / <logos-hugo/> / <logos-jekyll/> work </small></li>
+<li>All of the above <small ml-31>← how most of the web should work</small></li>
+
 </v-clicks>
 
-<img abs-br :src="'/why-not-both.png'" width=400 v-click=4>
+<img abs-br src="../assets/why-not-both.png" width=400 v-click=4 />
 
 ---
 
@@ -88,12 +89,13 @@ on your specific use case
 
 <v-clicks text-xl>
 
-- How often is your content changing
-- How personalized is the content
-- How big is your website / individual pages
-- How much compute is available
-- How high is the bandwidth
-- Does it need to work without <logos-javascript />
+<li>How often is your content changing</li>
+<li>How personalized is the content</li>
+<li>How big is your website / individual pagesw</li>
+<li>How much compute is available</li>
+<li>How high is the bandwidth</li>
+<li>Does it need to work without <logos-javascript /></li>
+
 </v-clicks>
 
-<img abs-tr m-5 v-click=1 width=500 :src="'/dimensions.png'"/>
+<img abs-tr m-5 v-click=1 width=500 src="../assets/dimensions.png"/>
