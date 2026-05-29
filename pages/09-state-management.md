@@ -3,11 +3,10 @@
 Make your components remember values across render cycles
 
 ````md magic-move
-
 ```jsx
-import { useState } from "react"
+import { useState } from "react";
 
-const [state, setState] = useState(/*initial state*/)
+const [state, setState] = useState(/*initial state*/);
 ```
 
 ```jsx
@@ -16,7 +15,7 @@ import { useState } from "react"
 export const NewPost = () => {
 
     const [state, setState] = useState(/*initial state*/)
-    
+
     return (
         // ...
     )
@@ -27,9 +26,9 @@ export const NewPost = () => {
 import { useState } from "react"
 
 export const NewPost = () => {
-    
+
     const [state, setState] = useState(/*initial state*/)
-    
+
     return (
       <CardLayout>
         <input type="text"
@@ -44,9 +43,9 @@ export const NewPost = () => {
 import { useState } from "react"
 
 export const NewPost = () => {
-    
+
     const [content, setContent] = useState("")
-    
+
     return (
       <CardLayout>
         <input type="text"
@@ -58,88 +57,93 @@ export const NewPost = () => {
 ```
 
 ```jsx
-import { useState } from "react"
+import { useState } from "react";
 
 export const NewPost = () => {
-    
-    const [content, setContent] = useState("")
-    
-    return (
-      <CardLayout>
-        <input type="text"
-          value={content}
-          onChange={(event) => setContent(event.target.value)}/>
-      </CardLayout>
-    )
-}
+  const [content, setContent] = useState("");
+
+  return (
+    <CardLayout>
+      <input
+        type="text"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+      />
+    </CardLayout>
+  );
+};
 ```
 
 ```jsx
-import { useState } from "react"
+import { useState } from "react";
 
 export const NewPost = () => {
-    
-    const [content, setContent] = useState("")
-    
-    const tooLong = content.length > 50
-    
-    return (
-      <CardLayout>
-        <input type="text"
-          value={content}
-          onChange={(event) => setContent(event.target.value)}/>
-      </CardLayout>
-    )
-}
+  const [content, setContent] = useState("");
+
+  const tooLong = content.length > 50;
+
+  return (
+    <CardLayout>
+      <input
+        type="text"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+      />
+    </CardLayout>
+  );
+};
 ```
 
 ```jsx
-import { useState } from "react"
+import { useState } from "react";
 
 export const NewPost = () => {
-    
-    const [content, setContent] = useState("")
-    
-    const tooLong = content.length > 50
-    
-    return (
-      <CardLayout>
-        <input type="text"
-          value={content}
-          onChange={(event) => setContent(event.target.value)}/>
-        {tooLong && (<span>Too many characters</span>)}
-      </CardLayout>
-    )
-}
+  const [content, setContent] = useState("");
+
+  const tooLong = content.length > 50;
+
+  return (
+    <CardLayout>
+      <input
+        type="text"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+      />
+      {tooLong && <span>Too many characters</span>}
+    </CardLayout>
+  );
+};
 ```
 
 ```jsx
-import { useState } from "react"
+import { useState } from "react";
 
 export const NewPost = () => {
-    
-    const [content, setContent] = useState("")
-    
-    const tooLong = content.length > 50
-    
-    const sendPost = () => {
-        // network call using current value of content
-    }
-    
-    return (
-      <CardLayout>
-        <input type="text"
-          value={content}
-          onChange={(event) => setContent(event.target.value)}/>
-        {tooLong && (<span>Too many characters</span>)}
-        <button disabled={tooLong} onClick={() => sendPost()}>Send</button>
-      </CardLayout>
-    )
-}
+  const [content, setContent] = useState("");
+
+  const tooLong = content.length > 50;
+
+  const sendPost = () => {
+    // network call using current value of content
+  };
+
+  return (
+    <CardLayout>
+      <input
+        type="text"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+      />
+      {tooLong && <span>Too many characters</span>}
+      <button disabled={tooLong} onClick={() => sendPost()}>
+        Send
+      </button>
+    </CardLayout>
+  );
+};
 ```
 ````
 
-<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `[(ngModel)]`</small>
 <small abs-br m-6>see also [useState 🪝](https://react.dev/reference/react/useState)</small>
 
 ---
@@ -255,11 +259,11 @@ Feed --> Post3(Post<br/>💾)
 
 Many libraries exist for handling state outside of react
 
-* [Zustand](https://zustand-demo.pmnd.rs/)
-* [Jotai](https://jotai.org/)
-* [Redux](https://redux.js.org/)
-* [Mobx](https://mobx.js.org/README.html)
-* [Recoil](https://recoiljs.org/)
-* ...
+- [Zustand](https://zustand-demo.pmnd.rs/)
+- [Jotai](https://jotai.org/)
+- [Redux](https://redux.js.org/)
+- [Mobx](https://mobx.js.org/README.html)
+- [Recoil](https://recoiljs.org/)
+- ...
 
 Only look into those once you reach the limits of the built in options.

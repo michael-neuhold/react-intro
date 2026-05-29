@@ -34,15 +34,11 @@ For client side rendered applications we'll use it in <strong>declarative mode</
 
 # Routing example
 
-<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `RouterModule`</small>
-
 ````md magic-move
 ```jsx
 import { BrowserRouter } from "react-router";
 
-<BrowserRouter>
-  
-</BrowserRouter>
+<BrowserRouter></BrowserRouter>;
 ```
 
 ```jsx
@@ -65,7 +61,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
   <Routes>
     <Route index element={<Home />} />
     <Route path="about" element={<About />} />
-    
+
     <!-- layout route -->
     <Route element={<AuthLayout />}>
       <Route path="login" element={<Login />} />
@@ -83,13 +79,13 @@ import { BrowserRouter, Routes, Route } from "react-router";
   <Routes>
     <Route index element={<Home />} />
     <Route path="about" element={<About />} />
-    
+
     <!-- layout route -->
     <Route element={<AuthLayout />}>
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Register />} />
     </Route>
-    
+
     <!-- nested routes -->
     <Route path="concerts">
       <Route index element={<ConcertsHome />} />
@@ -102,6 +98,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 ````
 
 <small abs-br m-6>see also [reactrouter.com/start/library/routing](https://reactrouter.com/start/library/routing)</small>
+<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `RouterModule`</small>
 
 ---
 

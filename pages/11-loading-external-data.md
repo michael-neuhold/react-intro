@@ -1,7 +1,5 @@
 # Loading external data 🛜
 
-<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `HttpClient`</small>
-
 ````md magic-move
 # Loading external data 🛜
 
@@ -23,8 +21,8 @@ export const PokemonNames = () => {
 
   useEffect(() => {
     fetch("https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0")
-      .then(response => response.json())
-      .then(data => setPokemonData(data))
+      .then((response) => response.json())
+      .then((data) => setPokemonData(data));
   }, []);
 
   return <span>There are currently {pokemonData.count} different Pokémon</span>;
@@ -39,8 +37,8 @@ export const PokemonNames = () => {
 
   useEffect(() => {
     fetch("https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0")
-      .then(response => response.json())
-      .then(data => setPokemonData(data))
+      .then((response) => response.json())
+      .then((data) => setPokemonData(data));
   }, []);
 
   if (!pokemonData) {
@@ -60,8 +58,8 @@ export const PokemonNames = () => {
 
   useEffect(() => {
     fetch("https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0")
-      .then(response => response.json())
-      .then(data => setPokemonData(data))
+      .then((response) => response.json())
+      .then((data) => setPokemonData(data))
       .catch(() => setIsError(true));
   }, []);
 
@@ -77,6 +75,8 @@ export const PokemonNames = () => {
 };
 ```
 ````
+
+<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `HttpClient`</small>
 
 ---
 layout: iframe-right
@@ -95,9 +95,9 @@ Deals with all issues around querying data.
 - Caches calls so they aren't executed twice
 - Can automatically retry failed calls
 - Can automatically refetch
-    - after data is stale
-    - users focus the window again
-    - network connection is available again
+  - after data is stale
+  - users focus the window again
+  - network connection is available again
 - Also handles mutations (`POST`, `PUT`, etc.)
 - Provides nice dev tools
 
