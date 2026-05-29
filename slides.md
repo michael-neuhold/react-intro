@@ -1,10 +1,11 @@
 ---
-theme: default
 title: React Introduction
-titleTemplate: '%s'
+titleTemplate: "%s"
 info: |
   ## A short introduction to React
   This intro tries to convey the basics of React and what it feels like to work with it.
+theme: default
+colorScheme: light
 drawings:
   persist: false
 transition: fade

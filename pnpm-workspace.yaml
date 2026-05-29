@@ -5,3 +5,5 @@ onlyBuiltDependencies:
 overrides:
   dompurify: "^3.3.2"
   lodash-es: "^4.18.0"
+patchedDependencies:
+  '@slidev/cli@52.15.2': patches/@slidev__cli@52.15.2.patch

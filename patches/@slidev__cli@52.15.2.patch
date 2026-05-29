@@ -1,0 +1,13 @@
+diff --git a/dist/export-C2XL3OpJ.mjs b/dist/export-C2XL3OpJ.mjs
+index b7e90c13cdad06e882f096e36a73e282daf2e77c..cf8781df96f1d69eb6e14832f06b2045f0ff850d 100644
+--- a/dist/export-C2XL3OpJ.mjs
++++ b/dist/export-C2XL3OpJ.mjs
+@@ -160,7 +160,7 @@ async function exportSlides({ port = 18724, total = 0, range: range$1, format =
+ 		}
+ 		{
+ 			const frames = page.frames();
+-			await Promise.all(frames.map((frame) => frame.waitForLoadState(void 0, { timeout })));
++			await Promise.all(frames.map((frame) => frame.waitForLoadState(void 0, { timeout }).catch(() => { console.warn(`[slidev] Frame load timed out: ${frame.url()}`); })));
+ 		}
+ 		{
+ 			const container = slide.locator("#mermaid-rendering-container");
