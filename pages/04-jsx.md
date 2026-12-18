@@ -129,7 +129,7 @@ backgroundSize: contain
 - Other React components
 - Built in components like HTML elements
 - Expressions within `{}` e.g.:
-  * `<h1>{"Hi" + props.name}<h1>`
+  * `<h1>{"Hi " + props.name}</h1>`
   * `{count > 1 ? 'likes' : 'like'}`
 
 

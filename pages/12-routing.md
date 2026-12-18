@@ -62,7 +62,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
     <Route index element={<Home />} />
     <Route path="about" element={<About />} />
 
-    <!-- layout route -->
+    {/* layout route */}
     <Route element={<AuthLayout />}>
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Register />} />
@@ -80,13 +80,13 @@ import { BrowserRouter, Routes, Route } from "react-router";
     <Route index element={<Home />} />
     <Route path="about" element={<About />} />
 
-    <!-- layout route -->
+    {/* layout route */}
     <Route element={<AuthLayout />}>
       <Route path="login" element={<Login />} />
       <Route path="register" element={<Register />} />
     </Route>
 
-    <!-- nested routes -->
+    {/* nested routes */}
     <Route path="concerts">
       <Route index element={<ConcertsHome />} />
       <Route path=":city" element={<City />} />
@@ -150,6 +150,7 @@ export const PostDetails = () => {
 For query params a similar hook can be used:
 
 ```jsx
+import { useSearchParams } from "react-router";
 ...
 const [searchParams, setSearchParams] = useSearchParams();
 ...

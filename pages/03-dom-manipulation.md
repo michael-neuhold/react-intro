@@ -25,7 +25,7 @@ DOM manipulation at home: <logos-jquery m-1/>
 }
 </style>
 
-# Manipulate the DOM without any libaries
+# Manipulate the DOM without any libraries
 
 ```js {monaco-run} {autorun:false}
 const root = document.getElementById("root");
@@ -231,7 +231,7 @@ layout: two-cols
 1. **Trigger**
     - _"making an order"_
     - on initial render → start at root
-    - after state updates → start where the update occured
+    - after state updates → start where the update occurred
 
 <v-click>
 
@@ -265,5 +265,3 @@ layout: two-cols
 <small v-click=3>
 see also <a href="https://react.dev/learn/render-and-commit">react.dev/learn/render-and-commit</a>
 </small>
-
----

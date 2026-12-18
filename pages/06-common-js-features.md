@@ -49,10 +49,10 @@ export function unwrap(present) {
 ```
 
 ```js
-export default Present = ({color}) => {
-    return (
-        // ...
-    )
+export default function Present({ color }) {
+  return (
+    // ...
+  );
 }
 ```
 ````
@@ -185,7 +185,7 @@ How this helps when writing React components
 
 ````md magic-move {at: 2}
 ```jsx
-if (isFavorit) {
+if (isFavorite) {
   return (
     <h2>
       <StarIcon />

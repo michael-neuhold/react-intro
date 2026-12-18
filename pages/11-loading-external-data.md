@@ -1,8 +1,6 @@
 # Loading external data 🛜
 
 ````md magic-move
-# Loading external data 🛜
-
 ```jsx
 import { useEffect, useState } from "react";
 
@@ -20,7 +18,7 @@ export const PokemonNames = () => {
   const [pokemonData, setPokemonData] = useState(null);
 
   useEffect(() => {
-    fetch("https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0")
+    fetch("https://pokeapi.co/api/v2/pokemon?limit=1")
       .then((response) => response.json())
       .then((data) => setPokemonData(data));
   }, []);
@@ -36,7 +34,7 @@ export const PokemonNames = () => {
   const [pokemonData, setPokemonData] = useState(null);
 
   useEffect(() => {
-    fetch("https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0")
+    fetch("https://pokeapi.co/api/v2/pokemon?limit=1")
       .then((response) => response.json())
       .then((data) => setPokemonData(data));
   }, []);
@@ -57,7 +55,7 @@ export const PokemonNames = () => {
   const [isError, setIsError] = useState(false);
 
   useEffect(() => {
-    fetch("https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0")
+    fetch("https://pokeapi.co/api/v2/pokemon?limit=1")
       .then((response) => response.json())
       .then((data) => setPokemonData(data))
       .catch(() => setIsError(true));

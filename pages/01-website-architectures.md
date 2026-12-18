@@ -91,7 +91,7 @@ on your specific use case
 
 <li>How often is your content changing</li>
 <li>How personalized is the content</li>
-<li>How big is your website / individual pagesw</li>
+<li>How big is your website / individual pages</li>
 <li>How much compute is available</li>
 <li>How high is the bandwidth</li>
 <li>Does it need to work without <logos-javascript /></li>

@@ -179,7 +179,7 @@ export const LikeCounter = () => {
   const [count, setCount] = useState(0);
 
   const countUp = () => {
-    setCount((previousCount) => previousCount + 1));
+    setCount((previousCount) => previousCount + 1);
   };
 
   return (
