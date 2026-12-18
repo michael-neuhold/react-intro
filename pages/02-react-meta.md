@@ -14,7 +14,7 @@ layout: section
 - ✨ Does **not require** a compiler or build step*
 - 🛠️ Developed by Meta <logos-meta p-0.2/>
 - 🗓️ Released 2013-05-29
-- ✅ Current stable version **19.2**
+- ✅ Current stable version **19.3**
 - Used by other meta-frameworks: <span text-gray text-sm>// not developed by <logos-meta p-0.2/></span>
     - Next <logos-nextjs p-0.2/>
     - React Router <logos-react-router p-0.2/>
@@ -74,7 +74,7 @@ layout: two-cols
 - No builtin way to handle data fetching
 - No builtin routing
 - No builtin internationalization features
-- No builtin forms
+- No builtin form validation
 - Not opinionated
 
 </v-clicks>
@@ -83,16 +83,22 @@ layout: two-cols
 
 ### Coming from <logos-angular/>
 
+<div text-sm>
+
 | Angular <logos-angular-icon/> | React <logos-react/> |
 |---|---|
-| `*ngIf` / `*ngFor` | ternary (`x ? y : z`) / `&&` / `.map()` |
-| `[(ngModel)]` | `value` + `onChange` |
-| `ngOnInit` / `ngOnDestroy` | `useEffect` |
-| Service (shared logic) | custom hooks |
+| `@if` / `@for` | ternary (`x ? y : z`) / `&&` / `.map()` |
+| `signal()` | `useState` |
+| `computed()` | plain variable, calculated during render |
+| `effect()` / `ngOnInit` / `ngOnDestroy` | `useEffect` |
+| `[(ngModel)]` | `value` + `onChange` / `<form action>` |
+| Service + `inject()` (shared logic) | custom hooks |
 | Service (shared state) | context / Zustand* / Jotai* |
-| `HttpClient` | `fetch` / TanStack Query* |
-| `RouterModule` | React Router* |
-| Modules | no equivalent <small>(components all the way down)</small> |
+| `HttpClient` / `httpResource` | `fetch` / `use()` / TanStack Query* |
+| Router (`provideRouter`) | React Router* |
+| Standalone components | components all the way down |
+
+</div>
 
 
 <p class="abs-tr p-5 opacity-70">

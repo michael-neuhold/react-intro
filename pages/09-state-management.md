@@ -267,3 +267,37 @@ Many libraries exist for handling state outside of react
 - ...
 
 Only look into those once you reach the limits of the built in options.
+
+---
+
+# Forms with Actions 📝
+
+React 19: pass a function to `<form action>`, no `onChange` per input needed
+
+```jsx {all|4-14|17|19-20|all}
+import { useActionState } from "react";
+
+export const NewPost = () => {
+  const [error, submitAction, isPending] = useActionState(
+    async (previousError, formData) => {
+      const content = formData.get("content");
+      const response = await fetch("/api/posts", {
+        method: "POST",
+        body: JSON.stringify({ content }),
+      });
+      return response.ok ? null : "Could not send post";
+    },
+    null, // initial state
+  );
+
+  return (
+    <form action={submitAction}>
+      <input name="content" maxLength={50} />
+      <button disabled={isPending}>{isPending ? "Sending..." : "Send"}</button>
+      {error && <span>{error}</span>}
+    </form>
+  );
+};
+```
+
+<small abs-br m-6>see also [useActionState 🪝](https://react.dev/reference/react/useActionState)</small>

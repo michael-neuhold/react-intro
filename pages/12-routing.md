@@ -98,7 +98,7 @@ import { BrowserRouter, Routes, Route } from "react-router";
 ````
 
 <small abs-br m-6>see also [reactrouter.com/start/library/routing](https://reactrouter.com/start/library/routing)</small>
-<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `RouterModule`</small>
+<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `provideRouter`</small>
 
 ---
 
@@ -155,3 +155,24 @@ import { useSearchParams } from "react-router";
 const [searchParams, setSearchParams] = useSearchParams();
 ...
 ```
+
+---
+
+# Where to go next 🧭
+
+Remember SSR / CSR / SSG from the beginning? React can do all of them, with a framework
+
+<v-clicks text-lg>
+
+- **React Router** in framework mode <logos-react-router p-0.2/> <small>← routing + data loading + SSR</small>
+- **Next.js** <logos-nextjs-icon p-0.2/> <small>← React Server Components, SSR, SSG</small>
+- **TanStack Start** <simple-icons-tanstack p-0.2/> <small>← type-safe routing + SSR</small>
+- **React Compiler** <small>← automatic memoization, no more `useMemo` / `useCallback`</small>
+
+</v-clicks>
+
+<div v-click mt-10>
+
+📚 Best place to continue: [react.dev/learn](https://react.dev/learn)
+
+</div>

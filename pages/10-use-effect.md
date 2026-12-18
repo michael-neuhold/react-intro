@@ -24,7 +24,7 @@ Instead of reacting on user events or state changes
 
 </v-clicks>
 
-<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `ngOnInit` / `ngOnDestroy`</small>
+<small abs-tr p-5 opacity-70><logos-angular-icon/> ← `effect()` / `ngOnInit` / `ngOnDestroy`</small>
 <small abs-br m-6>see also [useEffect 🪝](https://react.dev/reference/react/useEffect)</small>
 
 ---
@@ -122,3 +122,48 @@ export const Timer = () => {
 };
 ```
 ````
+
+---
+layout: two-cols
+---
+
+# You might not need an effect 🙅
+
+<div mr-5>
+
+```jsx
+// 🔴 extra state + effect = extra render
+const [fullName, setFullName] = useState("");
+
+useEffect(() => {
+  setFullName(firstName + " " + lastName);
+}, [firstName, lastName]);
+```
+
+</div>
+
+<v-click>
+
+Only use effects to **sync with something outside of React**: timers, subscriptions, browser APIs, …
+
+</v-click>
+
+::right::
+
+<div mt-14>
+
+```jsx
+// ✅ just calculate it during render
+const fullName = firstName + " " + lastName;
+```
+
+</div>
+
+<div v-click mt-10 text-sm>
+
+ℹ️ In development, `<StrictMode>` runs every effect **twice** (setup → cleanup → setup).
+If that breaks your component, the cleanup function is missing.
+
+</div>
+
+<small abs-br m-6>see also [react.dev/learn/you-might-not-need-an-effect](https://react.dev/learn/you-might-not-need-an-effect)</small>

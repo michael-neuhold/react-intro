@@ -24,7 +24,7 @@ choose a name, e.g.: `playground`
 > vite
 
 
-  VITE v7.2.6  ready in 930 ms
+  VITE v8.4.4  ready in 930 ms
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
