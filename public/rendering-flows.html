@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSG vs SSR vs CSR: how a page gets to the screen</title>
+<style>
+  :root {
+    --bg: #fafaf9; --panel: #fff; --ink: #1c1917; --muted: #78716c; --line: #e7e5e4;
+    --accent: #16a34a; --accent-soft: #dcfce7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink); background: var(--bg);
+    display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; min-height: 100vh;
+  }
+  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: #f5f5f4; padding: 1px 4px; border-radius: 4px; }
+
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  .tabs { display: flex; gap: 6px; }
+  .tab {
+    border: 1.5px solid var(--line); background: var(--panel); color: var(--muted);
+    border-radius: 999px; padding: 4px 14px; font: inherit; font-weight: 650; cursor: pointer;
+  }
+  .tab[aria-selected="true"] { color: #fff; border-color: transparent; background: var(--tab-color); }
+  .summary { color: var(--muted); font-size: 13px; flex: 1; min-width: 240px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); gap: 10px; }
+  .grid.top { flex: 1; min-height: 230px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+
+  /* diagram */
+  .diagram { padding: 6px; display: flex; }
+  svg { width: 100%; height: 100%; display: block; }
+  .node rect { fill: #fff; stroke: var(--line); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+  .node.active rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .node text { font-size: 20px; font-weight: 600; fill: var(--ink); }
+  .zone { font-size: 14px; letter-spacing: .08em; font-weight: 700; fill: #a8a29e; }
+  .pill-text { font-size: 16px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pulse { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  /* browser mock */
+  .browser { display: flex; flex-direction: column; overflow: hidden; }
+  .chrome { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #f5f5f4; border-bottom: 1px solid var(--line); }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #d6d3d1; display: block; }
+  .urlbar {
+    flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px;
+    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); white-space: nowrap; overflow: hidden;
+  }
+  .spinner { width: 11px; height: 11px; flex: none; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+  .spinner.big { width: 26px; height: 26px; border-width: 3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .viewport { flex: 1; position: relative; padding: 12px 12px 44px; overflow: hidden; }
+  .center { position: absolute; inset: 0 0 34px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: 13px; text-align: center; padding: 10px; }
+  .page { animation: fadein .35s ease; }
+  .page h3 { margin: 0 0 4px; font-size: 15px; }
+  .item { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin-top: 7px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+  .act { border: 0; border-radius: 6px; background: var(--accent); color: #fff; padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .act:active { transform: scale(.94); }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
+  .badge { position: absolute; left: 10px; right: 10px; bottom: 9px; font-size: 12px; font-weight: 600; padding: 5px 8px; border-radius: 8px; text-align: center; }
+  .badge.grey { background: #f5f5f4; color: var(--muted); }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .badge.ok { background: #dcfce7; color: #166534; }
+
+  /* explanation + controls */
+  .explain { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .meta { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .clock { background: var(--accent-soft); color: var(--accent); padding: 1px 8px; border-radius: 999px; }
+  .explain h2 { margin: 0; font-size: 15px; }
+  .explain p { margin: 0; color: #44403c; flex: 1; }
+  .controls { display: flex; gap: 6px; margin-top: 6px; }
+  .controls button {
+    border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 4px 12px;
+    font: inherit; font-weight: 600; cursor: pointer; color: var(--ink);
+  }
+  .controls button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .controls button:disabled { opacity: .4; cursor: default; }
+  .keys { margin-left: auto; align-self: center; font-size: 11px; color: #a8a29e; }
+
+  /* timeline */
+  .timeline { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .timeline h2 { margin: 0; font-size: 13px; color: var(--muted); }
+  .row { display: grid; grid-template-columns: 38px 1fr 56px; align-items: center; gap: 8px; cursor: pointer; opacity: .55; transition: opacity .2s; }
+  .row.current { opacity: 1; }
+  .rlabel { font-weight: 700; font-size: 12px; }
+  .track { position: relative; height: 14px; background: #f5f5f4; border-radius: 999px; }
+  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transition: width .4s ease; }
+  .mk { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 12px; line-height: 1; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  .rtime { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .legend { font-size: 11px; color: #a8a29e; }
+
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>How does the page get to the screen?</h1>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="summary" id="summary"></div>
+</header>
+
+<div class="grid top">
+  <section class="card diagram"><svg id="svg" viewBox="0 0 900 430" preserveAspectRatio="xMidYMid meet" aria-label="Request flow diagram"></svg></section>
+  <section class="card browser">
+    <div class="chrome">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="urlbar"><span id="tabSpinner"></span><span id="url"></span></div>
+    </div>
+    <div class="viewport" id="viewport"></div>
+  </section>
+</div>
+
+<div class="grid">
+  <section class="card explain">
+    <div class="meta"><span id="counter"></span><span class="clock" id="clock"></span></div>
+    <h2 id="stepTitle"></h2>
+    <p id="stepText"></p>
+    <div class="controls">
+      <button id="reset" title="Reset (R)">⟲</button>
+      <button id="prev" title="Previous (←)">←</button>
+      <button id="play" title="Play / pause (Space)">▶ Play</button>
+      <button id="next" class="primary" title="Next (→)">Next →</button>
+      <span class="keys">← → step · Space play · 1 2 3 switch</span>
+    </div>
+  </section>
+  <section class="card timeline">
+    <h2>Time until the user can see / use the page</h2>
+    <div id="rows"></div>
+    <div class="legend">◆ content visible · ● interactive · illustrative numbers, real values depend on network &amp; device</div>
+  </section>
+</div>
+
+<script>
+const MODES = {
+  ssg: {
+    label: "SSG", name: "Static Site Generation", color: "#16a34a", soft: "#dcfce7",
+    summary: "✅ fastest, cheap to host, SEO-friendly · ❌ content only changes on a rebuild",
+    url: "/blog/what-is-react",
+    page: { title: "Blog · What is React?", action: "like", items: [["A library for building UIs", 12], ["Components all the way down", 7]] },
+    zones: true,
+    nodes: {
+      build: { x: 470, y: 95, icon: "⚙️", label: "Build (CI)" },
+      cms: { x: 790, y: 95, icon: "📝", label: "CMS / API" },
+      browser: { x: 120, y: 335, icon: "🌐", label: "Browser" },
+      cdn: { x: 470, y: 335, icon: "📦", label: "CDN" },
+    },
+    steps: [
+      { build: true, from: "build", to: "cms", msg: "fetch all posts", title: "Build time: collect the content",
+        text: "Runs <b>once</b> on <code>npm run build</code> (e.g. in a GitHub Action), long before any user visits." },
+      { build: true, from: "cms", to: "build", msg: "posts.json", title: "The content arrives",
+        text: "All blog posts are loaded at once. If a post changes later, the whole site has to be built again." },
+      { build: true, at: "build", work: "render every page → .html", title: "Render every page to HTML",
+        text: "React renders each page <b>once</b>. The result is one finished <code>.html</code> file per URL, plus the JavaScript bundle." },
+      { build: true, from: "build", to: "cdn", msg: "deploy *.html + app.js", title: "Deploy static files",
+        text: "The files are uploaded to a CDN, which copies them to servers all over the world. From now on, no server code runs." },
+      { from: "browser", to: "cdn", msg: "GET /blog/what-is-react", dur: 30, screen: "blank", title: "A user opens the page",
+        text: "The request goes to the nearest CDN node. The file already exists, so it can be sent right away." },
+      { from: "cdn", to: "browser", msg: "what-is-react.html (full)", dur: 40, screen: "content", title: "Finished HTML arrives",
+        text: "The HTML already contains the content, so it shows up immediately and search engines can read it. Try the 👍 button: nothing happens yet." },
+      { from: "browser", to: "cdn", msg: "GET app.js", dur: 30, title: "Load the JavaScript",
+        text: "The page is visible, but the like button has no event handler yet. That needs React running in the browser." },
+      { from: "cdn", to: "browser", msg: "app.js · 80 kB", dur: 60, title: "JavaScript arrives",
+        text: "Static files are cached on the CDN, so this is fast too." },
+      { at: "browser", work: "hydrateRoot()", dur: 40, screen: "interactive", title: "Hydration → interactive",
+        text: "React attaches event handlers to the existing HTML instead of building it again. Now 👍 works." },
+    ],
+  },
+  ssr: {
+    label: "SSR", name: "Server-Side Rendering", color: "#d97706", soft: "#fef3c7",
+    summary: "✅ fresh & personalized, SEO-friendly · ❌ needs a server, every request costs CPU",
+    url: "/orders",
+    page: { title: "Hi Anna 👋 · Your orders", action: "track", items: [["#1042 · Keyboard"], ["#1043 · USB-C cable"], ["#1044 · Monitor arm"]] },
+    nodes: {
+      browser: { x: 120, y: 215, icon: "🌐", label: "Browser" },
+      server: { x: 450, y: 215, icon: "🖥️", label: "Server" },
+      db: { x: 780, y: 215, icon: "🗄️", label: "Database" },
+    },
+    steps: [
+      { from: "browser", to: "server", msg: "GET /orders + cookie", dur: 50, screen: "blank", title: "A user opens the page",
+        text: "The request goes to <b>your server</b> and includes a cookie that says who the user is." },
+      { from: "server", to: "db", msg: "orders of Anna", dur: 30, title: "Load data for this user",
+        text: "The server queries the database on <b>every</b> request. Every user gets different data." },
+      { from: "db", to: "server", msg: "3 orders", dur: 60, title: "Wait for the database",
+        text: "The browser still shows a blank page: the server can only answer once the data is there." },
+      { at: "server", work: "renderToString(<Orders />)", dur: 50, title: "Render HTML on the server",
+        text: "React renders the page <b>fresh for every request</b>. This costs server CPU, so more visitors need more servers." },
+      { from: "server", to: "browser", msg: "orders.html (full)", dur: 60, screen: "content", title: "Finished HTML arrives",
+        text: "The personalized content is visible right away. Try the <b>Track</b> button: nothing happens yet." },
+      { from: "browser", to: "server", msg: "GET app.js", dur: 30, title: "Load the JavaScript",
+        text: "Same as SSG from here on: the browser needs React to make the page interactive." },
+      { from: "server", to: "browser", msg: "app.js · 80 kB", dur: 60, title: "JavaScript arrives",
+        text: "In real setups, static files like <code>app.js</code> usually come from a CDN, even in SSR apps." },
+      { at: "browser", work: "hydrateRoot()", dur: 40, screen: "interactive", title: "Hydration → interactive",
+        text: "React takes over the server-rendered HTML. From now on, the page behaves like a normal React app." },
+    ],
+  },
+  csr: {
+    label: "CSR", name: "Client-Side Rendering", color: "#7c3aed", soft: "#ede9fe",
+    summary: "✅ app-like navigation, simple hosting · ❌ blank page until JS and data have loaded",
+    url: "/feed",
+    page: { title: "Feed", action: "like", items: [["My hot take on JS 🔥", 12], ["A sponsored post", 0], ["Why you should visit react.dev", 42]] },
+    nodes: {
+      browser: { x: 120, y: 215, icon: "🌐", label: "Browser" },
+      cdn: { x: 600, y: 75, icon: "📦", label: "CDN" },
+      api: { x: 600, y: 355, icon: "🔌", label: "API" },
+    },
+    steps: [
+      { from: "browser", to: "cdn", msg: "GET /feed", dur: 30, screen: "blank", title: "A user opens the page",
+        text: "The request goes to a CDN or a simple file server. The same <code>index.html</code> is served for every URL." },
+      { from: "cdn", to: "browser", msg: "index.html (empty)", dur: 30, title: "An (almost) empty HTML file",
+        text: "It only contains <code>&lt;div id=\"root\"&gt;&lt;/div&gt;</code> and a script tag. Users and search engines see nothing yet." },
+      { from: "browser", to: "cdn", msg: "GET bundle.js", dur: 30, title: "Load the whole app",
+        text: "Before anything can be shown, the browser needs all of React plus your app code." },
+      { from: "cdn", to: "browser", msg: "bundle.js · 450 kB", dur: 220, title: "Big download",
+        text: "The slowest step, especially on mobile networks and slow devices. The page is still blank." },
+      { at: "browser", work: "createRoot().render(<App />)", dur: 50, screen: "spinner", title: "React renders in the browser",
+        text: "The app is running, but it has no data yet, so it shows a loading state." },
+      { from: "browser", to: "api", msg: "GET /api/posts", dur: 40, title: "Fetch the data",
+        text: "Typically <code>fetch</code> in a <code>useEffect</code> or TanStack Query, like on the data loading slides." },
+      { from: "api", to: "browser", msg: "posts.json", dur: 60, title: "Data arrives",
+        text: "Only JSON travels over the network, no HTML." },
+      { at: "browser", work: "setPosts(data) → re-render", dur: 20, screen: "interactive", title: "Content and interactivity at once",
+        text: "The content shows up late, but it is interactive immediately: there is no hydration step." },
+      { extra: true, from: "browser", to: "api", msg: "GET /api/posts?page=2", dur: 40, title: "Where CSR shines: navigating",
+        text: "Clicking around only fetches JSON, without reloading the page. Once loaded, the app feels fast." },
+    ],
+  },
+};
+
+const MAX_MS = 520;
+const NODE_W = 190, NODE_H = 68;
+const state = { mode: "ssg", i: -1, playing: false, token: 0, likes: {}, toggled: {} };
+const $ = (id) => document.getElementById(id);
+const svg = $("svg");
+const SVGNS = "http://www.w3.org/2000/svg";
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag, attrs = {}, parent = svg, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+
+/* ---------- timing ---------- */
+const counts = (s) => !s.build && !s.extra;
+function timeAt(mode, i) {
+  return MODES[mode].steps.slice(0, i + 1).filter(counts).reduce((t, s) => t + s.dur, 0);
+}
+function metrics(mode) {
+  let t = 0, fcp = null, tti = null;
+  for (const s of MODES[mode].steps) {
+    if (!counts(s)) continue;
+    t += s.dur;
+    if (fcp == null && (s.screen === "content" || s.screen === "interactive")) fcp = t;
+    if (tti == null && s.screen === "interactive") tti = t;
+  }
+  return { fcp, tti };
+}
+function screenAt(mode, i) {
+  let screen = "idle";
+  MODES[mode].steps.slice(0, i + 1).forEach((s) => { if (s.screen) screen = s.screen; });
+  return screen;
+}
+
+/* ---------- diagram ---------- */
+function borderPoint(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const t = Math.min((NODE_W / 2 + 4) / Math.abs(dx || 1e-9), (NODE_H / 2 + 4) / Math.abs(dy || 1e-9));
+  return { x: a.x + dx * t, y: a.y + dy * t };
+}
+function edgeGeometry(nodes, from, to) {
+  const [p, q] = [from, to].sort();
+  const A = nodes[p], B = nodes[q];
+  const len = Math.hypot(B.x - A.x, B.y - A.y);
+  const nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len; // normal of the canonical direction
+  const side = from === p ? 1 : -1; // request and response get opposite sides
+  const start = borderPoint(nodes[from], nodes[to]);
+  const end = borderPoint(nodes[to], nodes[from]);
+  const off = 9 * side;
+  return {
+    start: { x: start.x + nx * off, y: start.y + ny * off },
+    end: { x: end.x + nx * off, y: end.y + ny * off },
+    label: { x: (start.x + end.x) / 2 + nx * 50 * side, y: (start.y + end.y) / 2 + ny * 50 * side },
+  };
+}
+function pill(x, y, text, cls = "") {
+  const g = el("g", { class: cls });
+  const w = text.length * 9.7 + 26;
+  el("rect", { x: x - w / 2, y: y - 16, width: w, height: 32, rx: 16, fill: "var(--accent-soft)", stroke: "var(--accent)", "stroke-width": 1.2 }, g);
+  el("text", { x, y: y + 5.5, "text-anchor": "middle", class: "pill-text" }, g, text);
+  return g;
+}
+
+function renderDiagram(animate) {
+  const m = MODES[state.mode];
+  const step = m.steps[state.i];
+  svg.innerHTML = "";
+
+  const defs = el("defs");
+  const marker = el("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", fill: m.color }, marker);
+
+  if (m.zones) {
+    el("line", { x1: 15, y1: 215, x2: 885, y2: 215, stroke: "#d6d3d1", "stroke-dasharray": "5 5" });
+    el("text", { x: 18, y: 26, class: "zone" }, svg, "BUILD TIME · RUNS ONCE");
+    el("text", { x: 18, y: 242, class: "zone" }, svg, "REQUEST TIME · EVERY VISIT");
+  }
+
+  // faint connections
+  const pairs = new Set(m.steps.filter((s) => s.from).map((s) => [s.from, s.to].sort().join("|")));
+  pairs.forEach((k) => {
+    const [a, b] = k.split("|");
+    const p = borderPoint(m.nodes[a], m.nodes[b]), q = borderPoint(m.nodes[b], m.nodes[a]);
+    el("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: "#e7e5e4", "stroke-width": 3 });
+  });
+
+  // nodes
+  for (const [id, n] of Object.entries(m.nodes)) {
+    const active = step && (step.from === id || step.to === id || step.at === id);
+    const g = el("g", { class: "node" + (active ? " active" : "") });
+    el("rect", { x: n.x - NODE_W / 2, y: n.y - NODE_H / 2, width: NODE_W, height: NODE_H, rx: 12 }, g);
+    el("text", { x: n.x, y: n.y + 5, "text-anchor": "middle" }, g, `${n.icon}  ${n.label}`);
+  }
+
+  if (!step) return;
+
+  if (step.from) {
+    const geo = edgeGeometry(m.nodes, step.from, step.to);
+    el("line", { x1: geo.start.x, y1: geo.start.y, x2: geo.end.x, y2: geo.end.y, stroke: m.color, "stroke-width": 3.5, "marker-end": "url(#arrow)" });
+    pill(geo.label.x, geo.label.y, step.msg);
+    if (animate && !reducedMotion) {
+      const dot = el("circle", { r: 10, fill: m.color, cx: geo.start.x, cy: geo.start.y });
+      const duration = 450 + (step.dur || 40) * 3;
+      const token = state.token, t0 = performance.now();
+      const tick = (now) => {
+        if (token !== state.token) return;
+        const p = Math.min(1, (now - t0) / duration);
+        const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        dot.setAttribute("cx", geo.start.x + (geo.end.x - geo.start.x) * e);
+        dot.setAttribute("cy", geo.start.y + (geo.end.y - geo.start.y) * e);
+        if (p < 1) requestAnimationFrame(tick); else dot.remove();
+      };
+      requestAnimationFrame(tick);
+    }
+  } else if (step.at) {
+    const n = m.nodes[step.at];
+    const below = n.y + NODE_H / 2 + 32;
+    pill(n.x, below > 410 ? n.y - NODE_H / 2 - 32 : below, step.work, "pulse");
+  }
+}
+
+/* ---------- browser mock ---------- */
+function renderBrowser() {
+  const m = MODES[state.mode];
+  const step = m.steps[state.i];
+  const screen = screenAt(state.mode, state.i);
+  const visiting = state.i >= 0 && !(step && step.build);
+  $("url").textContent = visiting ? "https://example.com" + m.url : step && step.build ? "no visitor yet" : "";
+  $("tabSpinner").className = visiting && (screen === "blank" || screen === "spinner") ? "spinner" : "";
+
+  const vp = $("viewport");
+  if (screen === "idle") {
+    vp.innerHTML = step && step.build
+      ? `<div class="center">⏳ Nobody is visiting yet.<br>This all happens during the build.</div>`
+      : `<div class="center">Press <b>Next →</b> to open<br><code>${m.url}</code></div>`;
+    return;
+  }
+  if (screen === "blank") {
+    vp.innerHTML = `<div class="badge grey">⬜ blank page, waiting…</div>`;
+    return;
+  }
+  if (screen === "spinner") {
+    vp.innerHTML = `<div class="center"><div class="spinner big"></div>Loading…</div><div class="badge grey">⚙️ JavaScript runs, but there is no data yet</div>`;
+    return;
+  }
+  const p = m.page;
+  const items = p.items.map((it, idx) => {
+    const key = state.mode + idx;
+    let label;
+    if (p.action === "like") label = `${state.likes[key] ?? it[1]} 👍`;
+    else label = state.toggled[key] ? "✓ Tracking" : "Track";
+    return `<div class="item"><span>${it[0]}</span><button class="act" data-key="${key}" data-default="${it[1] ?? ""}">${label}</button></div>`;
+  }).join("");
+  const badge = screen === "interactive"
+    ? `<div class="badge ok" id="badge">✅ visible and interactive</div>`
+    : `<div class="badge warn" id="badge">👀 visible, but not interactive yet</div>`;
+  vp.innerHTML = `<div class="page"><h3>${p.title}</h3>${items}</div>${badge}`;
+}
+
+$("viewport").addEventListener("click", (e) => {
+  const btn = e.target.closest(".act");
+  if (!btn) return;
+  if (screenAt(state.mode, state.i) !== "interactive") {
+    btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
+    const badge = $("badge");
+    badge.textContent = "🚫 Nothing happens: the JavaScript isn't there yet";
+    return;
+  }
+  const key = btn.dataset.key;
+  if (MODES[state.mode].page.action === "like") {
+    state.likes[key] = (state.likes[key] ?? Number(btn.dataset.default)) + 1;
+  } else {
+    state.toggled[key] = !state.toggled[key];
+  }
+  renderBrowser();
+});
+
+/* ---------- explanation ---------- */
+function renderExplain() {
+  const m = MODES[state.mode];
+  const step = m.steps[state.i];
+  const n = m.steps.length;
+  $("counter").textContent = `${m.name} · step ${state.i + 1} / ${n}`;
+  if (!step) {
+    $("clock").textContent = "t = 0 ms";
+    $("stepTitle").textContent = `${m.label}: ${m.name}`;
+    $("stepText").innerHTML = "Step through the flow with <b>Next →</b> or press <b>Play</b>. Watch the browser on the right: when does the user see something, and when can they click?";
+  } else {
+    $("clock").textContent = step.build ? "build time, not counted" : step.extra ? "later, after loading" : `t ≈ ${timeAt(state.mode, state.i)} ms`;
+    $("stepTitle").textContent = step.title;
+    $("stepText").innerHTML = step.text;
+  }
+  $("prev").disabled = state.i < 0;
+  $("next").disabled = state.i >= n - 1;
+  $("play").textContent = state.playing ? "❚❚ Pause" : state.i >= n - 1 ? "▶ Replay" : "▶ Play";
+}
+
+/* ---------- timeline ---------- */
+function renderTimeline() {
+  const rows = $("rows");
+  rows.innerHTML = "";
+  for (const [key, m] of Object.entries(MODES)) {
+    const { fcp, tti } = metrics(key);
+    const current = key === state.mode;
+    const t = current ? Math.min(timeAt(key, state.i), tti) : tti;
+    const row = document.createElement("div");
+    row.className = "row" + (current ? " current" : "");
+    row.title = `${m.name}: content visible after ~${fcp} ms, interactive after ~${tti} ms`;
+    row.innerHTML = `
+      <span class="rlabel" style="color:${m.color}">${m.label}</span>
+      <div class="track">
+        <div class="fill" style="width:${(t / MAX_MS) * 100}%;background:${current ? m.color : m.soft}"></div>
+        <span class="mk" style="left:${(fcp / MAX_MS) * 100}%;color:${m.color}">◆</span>
+        <span class="mk" style="left:${(tti / MAX_MS) * 100}%;color:${m.color}">●</span>
+      </div>
+      <span class="rtime">${tti} ms</span>`;
+    row.addEventListener("click", () => setMode(key));
+    rows.appendChild(row);
+  }
+}
+
+/* ---------- tabs + controls ---------- */
+function renderTabs() {
+  const tabs = $("tabs");
+  tabs.innerHTML = "";
+  for (const [key, m] of Object.entries(MODES)) {
+    const b = document.createElement("button");
+    b.className = "tab"; b.role = "tab"; b.textContent = m.label; b.title = m.name;
+    b.setAttribute("aria-selected", key === state.mode);
+    b.style.setProperty("--tab-color", m.color);
+    b.addEventListener("click", () => setMode(key));
+    tabs.appendChild(b);
+  }
+  $("summary").textContent = MODES[state.mode].summary;
+}
+
+function render(animate = false) {
+  const m = MODES[state.mode];
+  document.documentElement.style.setProperty("--accent", m.color);
+  document.documentElement.style.setProperty("--accent-soft", m.soft);
+  state.token++;
+  renderTabs(); renderDiagram(animate); renderBrowser(); renderExplain(); renderTimeline();
+}
+
+function go(i, animate) {
+  const n = MODES[state.mode].steps.length;
+  state.i = Math.max(-1, Math.min(n - 1, i));
+  render(animate);
+}
+function setMode(key) {
+  stop();
+  state.mode = key; state.i = -1;
+  render();
+}
+function stop() { state.playing = false; clearTimeout(state.timer); }
+async function play() {
+  const n = MODES[state.mode].steps.length;
+  if (state.i >= n - 1) go(-1);
+  state.playing = true;
+  renderExplain();
+  const loop = () => {
+    if (!state.playing) return;
+    if (state.i >= n - 1) { stop(); renderExplain(); return; }
+    go(state.i + 1, true);
+    const s = MODES[state.mode].steps[state.i];
+    state.timer = setTimeout(loop, 1700 + (s.dur || 40) * 3);
+  };
+  loop();
+}
+
+$("next").addEventListener("click", () => { stop(); go(state.i + 1, true); });
+$("prev").addEventListener("click", () => { stop(); go(state.i - 1, false); });
+$("reset").addEventListener("click", () => { stop(); go(-1); });
+$("play").addEventListener("click", () => (state.playing ? (stop(), renderExplain()) : play()));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { stop(); go(state.i + 1, true); }
+  else if (e.key === "ArrowLeft") { stop(); go(state.i - 1, false); }
+  else if (e.key === " ") { e.preventDefault(); state.playing ? (stop(), renderExplain()) : play(); }
+  else if (e.key === "r") { stop(); go(-1); }
+  else if (["1", "2", "3"].includes(e.key)) setMode(Object.keys(MODES)[Number(e.key) - 1]);
+});
+
+render();
+</script>
+</body>
+</html>

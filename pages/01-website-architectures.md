@@ -99,3 +99,48 @@ on your specific use case
 </v-clicks>
 
 <img abs-tr m-5 v-click=1 width=500 src="../assets/dimensions.png"/>
+
+---
+
+## What to use when
+
+The two main questions: **how often** does the content change, and **for whom** is it rendered?
+
+<div class="text-center text-sm opacity-60 mt-4">uniform <small>(same for everyone)</small> ↑</div>
+
+<div class="flex items-center gap-3 my-1">
+  <div class="w-20 text-right text-sm opacity-60">← static</div>
+  <div class="grid grid-cols-2 gap-3 flex-1 text-sm">
+    <div v-click class="rounded-lg border-2 border-green-400 bg-green-50 p-3">
+      <div class="font-bold text-base">SSG</div>
+      <div>Blog, docs, marketing pages, this slide deck</div>
+      <div class="opacity-60">build once, serve from a CDN</div>
+    </div>
+    <div v-click class="rounded-lg border-2 border-amber-400 bg-amber-50 p-3">
+      <div class="font-bold text-base">SSR + caching / ISR*</div>
+      <div>News front page, sports results, product prices</div>
+      <div class="opacity-60">render on the server, cache for a short time</div>
+    </div>
+    <div v-click class="rounded-lg border-2 border-sky-400 bg-sky-50 p-3">
+      <div class="font-bold text-base">SSR <span class="font-normal">(or CSR behind a login)</span></div>
+      <div>Account settings, order history, invoices</div>
+      <div class="opacity-60">render per request for the logged-in user</div>
+    </div>
+    <div v-click class="rounded-lg border-2 border-violet-400 bg-violet-50 p-3">
+      <div class="font-bold text-base">CSR</div>
+      <div>Chat, dashboards, social feed, online editors</div>
+      <div class="opacity-60">load the app once, update in the browser</div>
+    </div>
+  </div>
+  <div class="w-20 text-sm opacity-60">real-time →</div>
+</div>
+
+<div class="text-center text-sm opacity-60">personalized <small>(different per user)</small> ↓</div>
+
+<div v-click class="mt-4 text-sm">
+
+💡 The other questions shift the choice: **no JavaScript** or **slow devices** → more SSR / SSG · **little server compute** → more SSG / CSR · real apps mix all four, per page
+
+</div>
+
+<small abs-br m-5 opacity-60>*ISR = Incremental Static Regeneration: static pages rebuilt in the background every few seconds/minutes</small>
