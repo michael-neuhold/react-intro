@@ -144,3 +144,16 @@ The two main questions: **how often** does the content change, and **for whom** 
 </div>
 
 <small abs-br m-5 opacity-60>*ISR = Incremental Static Regeneration: static pages rebuilt in the background every few seconds/minutes</small>
+
+---
+layout: full
+---
+
+<script setup>
+// BASE_URL keeps the link working in presenter mode and on GitHub Pages (/react-intro/)
+const flowsUrl = import.meta.env.BASE_URL + "rendering-flows.html";
+</script>
+
+<iframe :src="flowsUrl" class="absolute inset-0 w-full h-full border-0" title="SSG vs SSR vs CSR: interactive flows" />
+
+<a :href="flowsUrl" target="_blank" class="absolute bottom-1 right-3 text-[10px] opacity-40 hover:opacity-100">open in new tab ↗</a>

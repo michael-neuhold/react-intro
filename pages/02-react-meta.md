@@ -83,7 +83,13 @@ layout: two-cols
 
 ### Coming from <logos-angular/>
 
-<div text-sm>
+<style>
+table { font-size: 0.8rem; margin-top: 0.5rem; }
+th, td { padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; }
+code { font-size: 0.75rem; }
+</style>
+
+<div>
 
 | Angular <logos-angular-icon/> | React <logos-react/> |
 |---|---|
