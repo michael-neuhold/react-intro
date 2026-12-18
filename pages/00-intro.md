@@ -21,13 +21,29 @@ class: text-center
 </div>
 
 ---
-layout: iframe-right
-url: https://andreas.taranetz.com
-scale: 0.92
+layout: two-cols
+layoutClass: gap-12
 ---
 
 ## <code>> whoami</code>
 
-<QRCode mt-20 m-auto value="https://andreas-taranetz.github.io/react-intro/" :size="300" :render-as="svg" :margin="1"/>
+<div class="mt-10">
+
+### Michael Neuhold
+
+<div class="opacity-70">Michael Neuhold, MSc</div>
+
+<div class="mt-8 flex flex-col gap-3">
+  <div><carbon:code class="mr-2" /> Sr. Software Engineer · Vienna</div>
+  <div><carbon:enterprise class="mr-2" /> Self-employed · building digital solutions</div>
+  <div><carbon:education class="mr-2" /> Part-time lecturer @ FH OÖ</div>
+  <div><carbon:link class="mr-2" /> <a href="https://michael-neuhold.com" target="_blank">michael-neuhold.com</a></div>
+</div>
+
+</div>
+
+::right::
+
+<QRCode mt-20 m-auto value="https://michael-neuhold.github.io/react-intro/" :size="300" :render-as="svg" :margin="1"/>
 
 <p text-center>👆 Link to this slide deck</p>
